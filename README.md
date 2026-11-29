@@ -27,6 +27,12 @@ Simple python project simulating solution to wave equation on Sierpinski gasket 
     python current.py
     ```
     It prints a table and writes `current.png`.
+
+5. Run the fractal-time experiment (time = Cantor set of dimension d < 1, space = real line, about 10 s):
+    ```bash
+    python cantor_time.py
+    ```
+    It prints tables and writes `cantor_time.png`. See "Fractal time" in MATH.md.
     
 ## GIF Examples
 

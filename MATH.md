@@ -327,7 +327,94 @@ Reading it:
 - **Causal structure** is available, and it is a choice of measure: the same $\mathcal{E}$ gives infinite speed with the uniform measure and speed-1 light cones with the Kusuoka measure. "Special relativity on the gasket" is then the pair $(\mathcal{E}, \nu)$ with the metric $d_H$.
 - **Next questions:** does Huygens' principle hold (sharp back edge of the front)? How does energy flow through the cone? How do the Kusuoka modes $\phi_k$ differ from the uniform ones?
 
-### References
+---
+
+## Fractal time
+
+Now swap the roles: space is the real line and time is a fractal of dimension $d < 1$. The line $[0,1]$ is approximated by a family of such fractals, and each fractal by a graph.
+
+### Time as a Cantor set, and its graph
+
+A connected set with more than one point has dimension at least 1, so time of dimension $d < 1$ is necessarily a dust. Take the middle-gap Cantor set $C_a \subset [0,1]$: keep the two outer pieces of length $a$ at every step. Its dimension is
+
+$$
+d = \frac{\log 2}{\log(1/a)},
+$$
+
+and $a \to 1/2$ gives $d \to 1$ and $C_a \to [0,1]$. The Cantor measure $\mu$ gives every level-$n$ piece mass $2^{-n}$.
+
+The level-$n$ time graph has $2^n$ nodes, at the centres of the level-$n$ pieces, with masses $m_i = 2^{-n}$. Consecutive nodes are joined by time edges of length $\Delta t_i$ (weight $1/\Delta t_i$); these edges include the gaps. $L_T$ is the Laplacian of this graph and $M_T = \mathrm{diag}(m_i)$. For $a = 1/2$ it is the uniform grid with $m_i = \Delta t_i = 2^{-n}$.
+
+### The d'Alembertian with the fractal in the time factor
+
+This is the same product-graph construction as above, with the graph now in the time slot:
+
+$$
+S[u] = \int dx \left[ \frac{1}{2}\, u^\top L_T\, u - \frac{1}{2}\, (\partial_x u)^\top M_T\, (\partial_x u) \right]
+\quad\Longrightarrow\quad
+L_T u + M_T\, \partial_x^2 u = 0 ,
+$$
+
+that is $\Box u = 0$ with $\Box = -M_T^{-1}L_T - \partial_x^2$, which is $\partial_t^2 - \partial_x^2$ for $a = 1/2$. For a Fourier mode $u = \hat{u}\,e^{ikx}$ this is a march in time:
+
+$$
+v \leftarrow v - k^2 m_i\, \hat{u} \quad \text{(kick at node } i\text{)}, \qquad
+\hat{u} \leftarrow \hat{u} + \Delta t_i\, v \quad \text{(drift along edge } i\text{)} .
+$$
+
+During a drift, which includes every gap, nothing couples different points $x$: each point coasts. Space is coupled only through the Cantor mass.
+
+**What is conserved.** Kick and drift are shears with determinant 1, so the transfer matrix $T(k,t)$ that takes $(\hat{u}, v)$ from time 0 to time $t$ has $\det T = 1$ at every level. The symplectic form $\int (u\,w_t - w\,u_t)\,dx$ is therefore conserved exactly. The energy $E = \frac{1}{2}\int (u_t^2 + u_x^2)\,dx$ is not: in the continuum
+
+$$
+dE = \int u_t\, u_{xx}\, dx \,\big(d\mu - dt\big),
+$$
+
+because the kinetic term lives on Lebesgue time $dt$ and the potential term on $\mu$. They agree only for $a = 1/2$. It is the same lesson as on the gasket: conservation needs both energies on one measure.
+
+**Exact limit.** Self-similarity gives the $n \to \infty$ transfer matrix over $[0,1]$ exactly: $T(k) = A\,G\,A$ with $A = D\,T(k')\,D^{-1}$, $k'^2 = (a/2)\,k^2$, $D = \mathrm{diag}(1, 1/a)$, and $G = \begin{pmatrix} 1 & 1-2a \\ 0 & 1 \end{pmatrix}$ the drift across the middle gap. The level-18 graph agrees with it to $2\cdot10^{-6}$ or better, and $a = 1/2$ reproduces $\cos k$.
+
+### Experiment: `cantor_time.py`
+
+![Cantor time](cantor_time.png)
+
+**1. At coarse scales there is still a light cone.** A Gaussian pulse ($\sigma = 0.15$, $u_t(0) = 0$) splits and reaches $x \approx 1$ at $t = 1$ for every $a$ (peak at 1.00, 1.00, 1.00, 0.99, 0.94 for $d = 1, 0.97, 0.87, 0.76, 0.63$). Over a whole Cantor block the mass $\mu([0,1]) = 1$ equals the elapsed time, so long waves see an averaged medium with speed 1. Inside the gaps nothing propagates (the vertical stripes for $d = 0.63$).
+
+**2. At fine scales the propagation speed is zero.** The support of $u(\cdot, t)$ spreads by the exponential type of $T_{11}(k,t)$ in $k$ (Paley–Wiener), so $\log\lvert T_{11}(i\kappa)\rvert/\kappa$ is the speed seen at spatial resolution $1/\kappa$:
+
+| $\kappa$ | 1 | $10^2$ | $10^4$ | $10^6$ | $10^8$ | $10^{10}$ |
+|---|---|---|---|---|---|---|
+| $d = 1$ | 0.434 | 0.993 | 1.000 | 1.000 | 1.000 | 1.000 |
+| $d = 0.97$ | 0.434 | 0.987 | 0.946 | 0.886 | 0.830 | 0.777 |
+| $d = 0.87$ | 0.434 | 0.921 | 0.695 | 0.503 | 0.363 | 0.262 |
+| $d = 0.76$ | 0.433 | 0.813 | 0.457 | 0.242 | 0.128 | 0.067 |
+| $d = 0.63$ | 0.431 | 0.670 | 0.259 | 0.092 | 0.032 | 0.011 |
+
+For $d = 1$ it tends to 1. For every $d < 1$ it rises, peaks and falls to 0. This is Krein's theorem for strings: the exponential type is $\int \sqrt{d\mu_{ac}/dt}\,dt$, which vanishes for the singular Cantor measure [10]. Data with compact support, when the problem can be solved for them at all, never spread.
+
+**3. Fine structure is amplified.** $\log\lvert T_{11}(i\kappa)\rvert$ grows like $\kappa^{2d/(1+d)}$; the fitted exponents are 0.9856, 0.9294, 0.8614, 0.7737, 0.6667 against $2d/(1+d) =$ 0.9856, 0.9294, 0.8614, 0.7737, 0.6667 for $d = 0.97, 0.87, 0.76, 0.63, 0.5$. This is twice the exponent $d/(1+d)$ of eigenvalue counting for the Krein–Feller operator of a self-similar measure [11]. Along real $k$ the largest energy gain grows with the same exponent (fitted 0.945, 0.865, 0.764 for $d = 0.87, 0.76, 0.63$), so the pulse's energy rises to $E(1)/E(0) =$ 1.04, 1.64, 8.1, 163. The kick–drift march is a leapfrog integrator with step sizes at every scale; a gap longer than a mode's wavelength breaks the CFL condition for that mode.
+
+**4. The limit $d \to 1$.** For every fixed mode, energy conservation returns linearly in $1 - d$:
+
+| $1-d$ | 0.0014 | 0.0029 | 0.0057 | 0.0143 | 0.0283 | 0.0556 | 0.0820 | 0.1319 |
+|---|---|---|---|---|---|---|---|---|
+| pulse: $\max\lvert E/E(0) - 1\rvert / (1-d)$ | 1.09 | 1.09 | 1.10 | 1.13 | 1.30 | 1.91 | 2.70 | 5.23 |
+| mode $k = 2$: (gain − 1)/(1 − d) | 0.91 | 0.91 | 0.92 | 0.93 | 0.94 | 0.97 | 1.00 | 1.07 |
+| mode $k = 5$ | 1.75 | 1.75 | 1.77 | 1.81 | 1.87 | 2.00 | 2.15 | 2.49 |
+| mode $k = 10$ | 8.37 | 8.44 | 8.60 | 9.08 | 9.96 | 12.14 | 15.04 | 24.13 |
+
+The coefficient grows with $k$, so the limit is not uniform. At any $d < 1$, modes with large enough $k$ are amplified without bound, and the scale below which conservation and the light cone fail shrinks to 0 only as $d \to 1$.
+
+Swapping the names of $x$ and $t$, the equation $\frac{d}{d\mu}\frac{d}{dt}u = u_{xx}$ is the one-dimensional fractal-Laplacian wave equation of [9], solved here in the other direction.
+
+### Where this leaves fractal time
+
+- Waves do propagate at coarse scales, along the ordinary light cone.
+- At fine scales the propagation speed is zero and structure finer than the gaps is amplified, so the problem is solvable only for very smooth data.
+- Energy is not conserved for $d < 1$, but the symplectic form is, exactly. As $d \to 1$ energy conservation returns linearly in $1 - d$ for every fixed mode, but not uniformly.
+- The fix that worked on the gasket, putting both energies on one measure, is available here only by measuring time with $\mu$ itself: edges of length $\Delta t_i = m_i$. That clock is the Cantor function, and in it the gaps disappear and the fractal is invisible.
+
+## References
 
 1. Y.-T. Lee, *Infinite propagation speed for wave solutions on some p.c.f. fractals*, arXiv:1111.2938.
 2. J. Kigami, *Measurable Riemannian geometry on the Sierpinski gasket: the Kusuoka measure and the Gaussian heat kernel estimate*, Math. Ann. 340 (2008), 781–804.
@@ -337,3 +424,6 @@ Reading it:
 6. N. Kajino, *Analysis and geometry of the measurable Riemannian structure on the Sierpiński gasket* (survey).
 7. S. Kusuoka, *Dirichlet forms on fractals and products of random matrices*, Publ. RIMS 25 (1989), 659–680.
 8. M. Hino, *Measurable Riemannian structures associated with strong local Dirichlet forms*, arXiv:1212.6166.
+9. J. F.-C. Chan, S.-M. Ngai, A. Teplyaev, *One-dimensional wave equations defined by fractal Laplacians*, arXiv:1406.0207.
+10. I. S. Kac, M. G. Krein, *On the spectral functions of the string*, AMS Translations (2) 103 (1974); the type formula for strings goes back to Krein.
+11. T. Fujita, *A fractional dimension, self-similarity and a generalized diffusion operator*, in Probabilistic Methods in Mathematical Physics (Katata/Kyoto, 1985), 1987.

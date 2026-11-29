@@ -15,6 +15,12 @@ Simple python project simulating solution to wave equation on Sierpinski gasket 
     ```bash
     python main.py
     ```
+
+3. Run the light-cone experiment for the d'Alembertian (uniform vs Kusuoka masses, levels 4–7, about 20 s):
+    ```bash
+    python lightcone.py
+    ```
+    It prints a table of front speeds and writes `lightcone.png`. See "The d'Alembertian" in MATH.md.
     
 ## GIF Examples
 

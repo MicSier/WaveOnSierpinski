@@ -21,6 +21,12 @@ Simple python project simulating solution to wave equation on Sierpinski gasket 
     python lightcone.py
     ```
     It prints a table of front speeds and writes `lightcone.png`. See "The d'Alembertian" in MATH.md.
+
+4. Run the energy-current experiment (energy and momentum conservation on the gasket vs a flat lattice, about 25 s):
+    ```bash
+    python current.py
+    ```
+    It prints a table and writes `current.png`.
     
 ## GIF Examples
 

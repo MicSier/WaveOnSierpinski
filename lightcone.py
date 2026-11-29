@@ -114,7 +114,8 @@ def setup(level):
     in_cell = (y >= -tol) & (y <= S3 * x + tol) & (y <= S3 * (s - x) + tol)
     d_H = dijkstra(G, indices=np.flatnonzero(in_cell), min_only=True)
 
-    return dict(n=n, K=K, masses=masses, v=v, d_H=d_H, nu_total=nu_cell.sum())
+    return dict(n=n, K=K, masses=masses, v=v, d_H=d_H, nu_total=nu_cell.sum(),
+                pos=pos, edges=edges, Phi=Phi, index=index)
 
 
 def arrival_times(K, m, v, t, eps_list):

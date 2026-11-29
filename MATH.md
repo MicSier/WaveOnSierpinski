@@ -267,9 +267,63 @@ Reading it:
 
 Caveats: masses are lumped (each cell gives a third of its measure to each corner), $d_H$ is measured along chords at level $\ell$, and the numerics are evidence, not proof.
 
+### Energy current and conservation laws: `current.py`
+
+The wave visibly moves although the gasket has no translations. What moves is energy. With edge weights $w_{ij} = A_{ij}/r^\ell$ (the off-diagonal entries of the renormalised $L$, with opposite sign), split the energy over the nodes and define the current on the edges:
+
+$$
+e_i = \frac{1}{2} m_i \dot{u}_i^2 + \frac{1}{4}\sum_j w_{ij}(u_i - u_j)^2,
+\qquad
+J_{ij} = \frac{1}{2} w_{ij}(u_i - u_j)(\dot{u}_i + \dot{u}_j) .
+$$
+
+$M\ddot{u} + L u = 0$ gives, exactly,
+
+$$
+\dot{e}_i = -\sum_j J_{ij} ,
+$$
+
+the discrete form of $\partial_t T^{00} + \nabla\cdot T^{0i} = 0$. This needs no symmetry, and it holds for any $M$. In relativity $T^{0i}$ is also the momentum density, so the wave's momentum exists as a density on the edges. Its total is
+
+$$
+P = \sum_{\text{edges}} J_{ij}\,(y_j - y_i),
+$$
+
+where $y_i$ is the position of node $i$. On a flat lattice this is exactly the discrete $-\int \dot{u}\,\nabla u$.
+
+**Which totals are conserved is decided by Noether's theorem**, i.e. by the symmetries of $S$:
+
+- $t \to t + a$ leaves $S$ unchanged, so $E = \sum_i e_i$ is conserved.
+- $P$ is conserved only if some translation of space leaves $L$ and $M$ unchanged. On the gasket only the 6 symmetries of the triangle do, so $P$ is not conserved: junctions exchange momentum with the geometry, like beads on a string.
+
+There is a precise sense in which local translations do exist. With the Kusuoka measure the gasket has martingale dimension 1 [7], and this index is the dimension of the tangent space [8]. So almost every point has exactly one direction of motion, and locally the wave is a 1+1-dimensional wave. These local translations do not join up into a global symmetry, because junctions are everywhere.
+
+**Experiment.** $u(0)$ is the level-2 tent at $A = (1/4, 0)$ and $\dot{u}(0)$ the level-2 tent at $B = (1/2, 0)$. These are finite-energy functions, the same at every level $\ell$, and the pair has no symmetry. $P$ is measured in harmonic coordinates, $y = \Phi$, for Kusuoka masses (the geometry in which the light-cone experiment found speed 1), and in plane coordinates for uniform masses. The control is a flat triangular-lattice torus with the same kind of data. (A Gaussian from the plane restricted to the gasket is *not* a valid test: its energy grows like $(5/4)^\ell$.)
+
+![Energy current](current.png)
+
+| system | $\max\lvert E/E(0) - 1\rvert$ | local balance residual | $\lvert P(0)\rvert/E$ | $P\cdot\hat{P}(0)/E$ range | $\max \lvert P\rvert/E$ |
+|---|---|---|---|---|---|
+| flat torus | 7e-15 | 5e-8 | 0.458 | 0.458 … 0.458 | 0.458 |
+| gasket, Kusuoka masses, $\ell = 7$ | 4e-12 | 7e-10 | 0.045 | −0.14 … 0.60 | 0.61 |
+| gasket, uniform masses, $\ell = 7$ | 3e-13 | 2e-9 | 0.063 | −0.41 … 0.61 | 0.76 |
+
+Reading it:
+
+- The local balance $\dot{e}_i = -\sum_j J_{ij}$ holds to the accuracy of the time difference used to compute $\dot{e}_i$ (the residual falls like $h^2$).
+- Energy is conserved to round-off in every system.
+- Momentum is conserved exactly on the flat lattice. On the gasket it grows from $0.05\,E$ to $0.6\,E$ and changes sign. The Kusuoka curves converge with the level (rms difference to level 7: 0.117, 0.056, 0.027 for $\ell = 4, 5, 6$), so this is the behaviour of the continuum, not of the grid.
+- With Kusuoka masses $\lvert P\rvert$ stays below $E$ at all times (at most $0.61\,E$), consistent with the relativistic bound $\lvert P\rvert \le E/c$ for the same $c = 1$.
+
+**The link to the light cone.** By AM–GM, $\lvert J_{ij}\rvert \le (c_{ij}/\ell_{ij})\times$(energy next to the edge), with edge length $\ell_{ij}$ and local speed $c_{ij} = \ell_{ij}\sqrt{w_{ij}/m_i}$. A light cone means the current is bounded by the energy density with a speed that does not blow up.
+
+- Uniform masses: $w/m \sim 5^\ell$, so a constant local speed forces $\ell_{ij} \sim 5^{-\ell/2}$. A corner-to-corner path has $2^\ell$ edges, so its length is $(2/\sqrt{5})^\ell \to 0$. Measured by how fast energy can travel, the gasket collapses to a point: infinite speed.
+- Kusuoka masses: $m_i \approx w \sum_j \lvert\Phi_i - \Phi_j\rvert^2$, so $\ell_{ij} = \lvert\Phi_i - \Phi_j\rvert$ gives $c_{ij} \lesssim 1$. That is $d_H$.
+
 ### Where this leaves the relativity question
 
 - **Boosts and Lorentz invariance** are not available on the gasket, for the two reasons above.
+- **Conservation laws:** energy is conserved (time translation), and the energy current obeys a local continuity equation. Momentum exists as a density but its total is not conserved, because there is no global spatial symmetry. With Kusuoka masses the momentum stays below the energy, as $\lvert P\rvert \le E/c$ requires.
 - **Causal structure** is available, and it is a choice of measure: the same $\mathcal{E}$ gives infinite speed with the uniform measure and speed-1 light cones with the Kusuoka measure. "Special relativity on the gasket" is then the pair $(\mathcal{E}, \nu)$ with the metric $d_H$.
 - **Next questions:** does Huygens' principle hold (sharp back edge of the front)? How does energy flow through the cone? How do the Kusuoka modes $\phi_k$ differ from the uniform ones?
 
@@ -281,3 +335,5 @@ Caveats: masses are lumped (each cell gives a third of its measure to each corne
 4. J. Friedman, J.-P. Tillich, *Wave equations for graphs and the edge-based Laplacian*, Pacific J. Math. 216 (2004).
 5. S.-M. Ngai, W. Tang, Y. Xie, *Wave propagation speed on fractals*, J. Fourier Anal. Appl. 26 (2020), article 31.
 6. N. Kajino, *Analysis and geometry of the measurable Riemannian structure on the Sierpiński gasket* (survey).
+7. S. Kusuoka, *Dirichlet forms on fractals and products of random matrices*, Publ. RIMS 25 (1989), 659–680.
+8. M. Hino, *Measurable Riemannian structures associated with strong local Dirichlet forms*, arXiv:1212.6166.

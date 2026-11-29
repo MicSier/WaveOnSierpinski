@@ -60,26 +60,44 @@ def march(a, n, k, every=1):
     return np.array(ts), np.array(rec)
 
 
-def transfer_exact(k2, a):
-    """Exact T(k) over [0,1] as (That, log scale): T = exp(log scale) * That. k2 may be negative."""
-    k2 = np.asarray(k2, dtype=float)
-    Es2 = ((1 - a) * a / 2 + (1 - a)**2 / 2) / (1 - a**2)          # second moment of mu
+def taylor_coefficients(a, order=16):
+    """C_j with T(k) = sum_j C_j (k^2)^j, from the self-similarity T(k) = A G A solved order by order."""
     q = a / 2
-    depth = int(np.ceil(np.log(max(np.abs(k2).max(), 1) * 1e20) / np.log(1 / q)))
+    D, Di = np.diag([1, 1 / a]), np.diag([1, a])
+    G = np.array([[1, 1 - 2 * a], [0, 1]])
+    Es2 = ((1 - a) * a / 2 + (1 - a)**2 / 2) / (1 - a**2)          # second moment of mu
+    C = np.zeros((order + 1, 2, 2))
+    C[0] = [[1, 1], [0, 1]]                                         # k = 0: free drift over [0,1]
+    C[1] = [[-0.5, -(0.5 - Es2)], [-1, -0.5]]                       # first order: moments of mu
+    A0 = D @ C[0] @ Di
+    basis = np.eye(4).reshape(4, 2, 2)
+    for j in range(2, order + 1):
+        Aj = [q**i * D @ C[i] @ Di for i in range(j)]
+        src = sum(Aj[i] @ G @ Aj[j - i] for i in range(1, j))
+        lin = np.array([(q**j * (D @ X @ Di @ G @ A0 + A0 @ G @ D @ X @ Di)).ravel() for X in basis]).T
+        C[j] = np.linalg.solve(np.eye(4) - lin, src.ravel()).reshape(2, 2)
+    return C
+
+
+def transfer_exact(k2, a, order=16):
+    """Exact T(k) over [0,1] as (That, log scale): T = exp(log scale) * That. k2 may be negative.
+    Start from the Taylor series at |k^2| <= 1 and apply T(k) = A G A as often as needed."""
+    k2 = np.asarray(k2, dtype=float)
+    q = a / 2
+    C = taylor_coefficients(a, order)
+    depth = np.maximum(0, np.ceil(np.log(np.maximum(np.abs(k2), 1e-300)) / np.log(1 / q))).astype(int)
     kk = k2 * q**depth
-    T = np.zeros(k2.shape + (2, 2))                                 # first order in tiny k^2
-    T[..., 0, 0] = T[..., 1, 1] = 1 - kk / 2
-    T[..., 0, 1] = 1 - kk * (0.5 - Es2)
-    T[..., 1, 0] = -kk
+    T = np.tensordot(kk[..., None] ** np.arange(order + 1), C, axes=(-1, 0))
     logs = np.zeros(k2.shape)
     D, Di = np.diag([1, 1 / a]), np.diag([1, a])
     G = np.array([[1, 1 - 2 * a], [0, 1]])
-    for _ in range(depth):
-        A = D @ T @ Di
-        T = A @ G @ A
-        s = np.abs(T).max(axis=(-2, -1))
-        T = T / s[..., None, None]
-        logs = 2 * logs + np.log(s)
+    for step in range(1, depth.max() + 1 if depth.size else 1):
+        on = depth >= step
+        A = D @ T[on] @ Di
+        Tn = A @ G @ A
+        s = np.abs(Tn).max(axis=(-2, -1))
+        T[on] = Tn / s[..., None, None]
+        logs[on] = 2 * logs[on] + np.log(s)
     return T, logs
 
 

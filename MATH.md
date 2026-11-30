@@ -510,6 +510,49 @@ Periodic box $16^3$ with the 17 073 field modes $0 < \lvert k\rvert \le 2\pi$, c
 - Total momentum is conserved exactly and energy is not: fractal time breaks only the time-translation symmetry.
 - Bound orbits live on borrowed time. The field pumps energy in at rate $2\Lambda(\pi) \approx 2.2\,(1-d)$, so the lifetime grows as $d \to 1$ but is finite for every $d < 1$, and it shrinks with the size of the particles.
 
+### How long does a pair survive? `breakup.py`
+
+To see all gaps that a cloud of width $\sigma \approx 0.5$ can reach, use a box $8^3$ that resolves $\lvert k\rvert \le 4\pi$ (gaps near $\pi, 2\pi, 3\pi, 4\pi$), separation 2, masses 1 and 2, relative speed 0.25. Breakup means separation above 1.5 times the initial one. The control ($d = 1$, $\sigma = 0.55$) stays within [0.965, 1.002] times the initial separation for 300 time units, with energy constant to $1.5\cdot10^{-7}$. (The 16³ box of `two_body.py` keeps only $\lvert k\rvert \le 2\pi$, so its breakup time is an upper bound.)
+
+**The law.** The modes of momentum gap $g$ (wavenumber $k_g$, growth rate $\Lambda_g$) are seeded by the orbit with energy $\propto e^{-k_g^2\sigma^2}$, the cloud's form factor squared. They grow like $e^{2\Lambda_g t}$, and they push back on the particles through the form factor once more. So the pair breaks when $e^{2\Lambda_g t - 2k_g^2\sigma^2}$ reaches a fixed ratio $e^{C}$ for the fastest gap:
+
+$$
+t_{\text{break}} = \min_g \frac{C + 2\,k_g^2\,\sigma^2}{2\,\Lambda_g} .
+$$
+
+| $d$ | $\sigma$ | measured $t_{\text{break}}$ | predicted | fastest gap |
+|---|---|---|---|---|
+| 0.868 | 0.40 | 44 | 43 | $3\pi$ |
+| 0.868 | 0.55 | 65 | 65 | $3\pi$ |
+| 0.868 | 0.70 | 93 | 92 | $\pi$ |
+| 0.920 | 0.40 | 78 | 78 | $3\pi$ |
+| 0.920 | 0.55 | 120 | 119 | $3\pi$ |
+| 0.920 | 0.70 | 155 | 159 | $\pi$ |
+| 0.950 | 0.40 | 141 | 133 | $3\pi$ |
+| 0.950 | 0.55 | 203 | 203 | $3\pi$ |
+| 0.950 | 0.70 | 251 | 261 | $\pi$ |
+| 0.972 | 0.55 | 382 | 380 | $3\pi$ |
+
+With one constant, $C = 19.8$, the law matches all ten runs to within 6% (rms 2.5% in $\log t$). Fitting the factor in front of $k_g^2\sigma^2$ freely gives 2.05; with 1 instead of 2 the rms error is 8%.
+
+![Breakup](breakup.png)
+
+**Consequences.**
+
+- Near $d = 1$ the growth rates are proportional to $1 - d$ ($\Lambda(\pi) \approx 1.1\,(1-d)$, $\Lambda(3\pi) \approx 3.5\,(1-d)$), so the lifetime grows like $1/(1-d)$.
+- Smaller particles reach faster gaps. For $\sigma \le 0.55$ the trigger is the gap at $3\pi$; for $\sigma = 0.7$ it is the first gap at $\pi$. As $\sigma \to 0$ ever higher gaps take over, and since $\Lambda$ grows without bound with $k$, the lifetime goes to 0: point particles break up at once.
+
+### Is there a connection with MOND?
+
+MOND departs from Newtonian dynamics below an acceleration $a_0$, and its deep regime is defined by invariance under $(t, r) \to \lambda\,(t, r)$ [13]. Compare with what Cantor time does:
+
+- **Static force.** Here the static force is exactly $q_a q_b/(4\pi r^2)$ at every distance, for every $d$. There is no regime where it becomes $\propto 1/r$.
+- **Where the corrections live.** Every correction found here is short-scale. $\theta/k - 1 = \beta k^2$ vanishes for long waves, and the gaps sit at $k \approx n\pi$, wavelengths of the order of the block length. Slow, large orbits are the most Newtonian ones. MOND corrects the opposite end: slow, large, low-acceleration orbits.
+- **Scaling.** Inside one Cantor block (or for time that is self-similar at all scales rather than periodic), Newton's law $d(M\dot{X}) = F\, d\mu$ with $F \propto 1/r^2$ has an exact discrete symmetry, found the same way as the zoom identity for waves. On the first piece $[0, a]$ the measure is halved, and $\lambda\, X(t/a)$ solves the equation whenever $X(t)$ does, provided $\lambda^3 = a/2$. So time scales like $t \propto r^{3/(1+d)}$: Kepler's $t \propto r^{3/2}$ at $d = 1$, and orbital speeds $v \propto r^{(d-2)/(1+d)}$, falling faster than Kepler's $r^{-1/2}$ when $d < 1$. Deep MOND needs $t \propto r$, i.e. $d = 2$: a time measure growing like $\tau^2$, denser than the line, not a fractal of dimension below 1. Such a measure acts like a gravitational coupling that grows in proportion to time, which is a different claim from MOND.
+- **The acceleration scale.** Periodic Cantor time has one time scale, the block length $T$, hence one acceleration scale $c/T$. With $T$ of the order of the Hubble time this is of the order of $a_0 \approx cH_0/2\pi$, the coincidence MOND is known for. But then every galaxy lives inside a single block, in the self-similar regime above, where the scaling goes the wrong way.
+
+So there is no MOND-like effect here. Cantor time of dimension below 1 moves dynamics away from MOND's scaling, not towards it.
+
 ## References
 
 1. Y.-T. Lee, *Infinite propagation speed for wave solutions on some p.c.f. fractals*, arXiv:1111.2938.
@@ -524,3 +567,4 @@ Periodic box $16^3$ with the 17 073 field modes $0 < \lvert k\rvert \le 2\pi$, c
 10. I. S. Kac, M. G. Krein, *On the spectral functions of the string*, AMS Translations (2) 103 (1974); the type formula for strings goes back to Krein.
 11. T. Fujita, *A fractional dimension, self-similarity and a generalized diffusion operator*, in Probabilistic Methods in Mathematical Physics (Katata/Kyoto, 1985), 1987.
 12. M. Lyubarov et al., *Amplified emission and lasing in photonic time crystals*, arXiv:2201.12116 (momentum band gaps and their exponential amplification).
+13. M. Milgrom, *The MOND limit from space-time scale invariance*, arXiv:0810.4065.

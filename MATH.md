@@ -372,7 +372,7 @@ $$
 
 because the kinetic term lives on Lebesgue time $dt$ and the potential term on $\mu$. They agree only for $a = 1/2$. It is the same lesson as on the gasket: conservation needs both energies on one measure.
 
-**Exact limit.** Self-similarity gives the $n \to \infty$ transfer matrix over $[0,1]$ exactly: $T(k) = A\,G\,A$ with $A = D\,T(k')\,D^{-1}$, $k'^2 = (a/2)\,k^2$, $D = \mathrm{diag}(1, 1/a)$, and $G = \begin{pmatrix} 1 & 1-2a \\ 0 & 1 \end{pmatrix}$ the drift across the middle gap. The level-18 graph agrees with it to $2\cdot10^{-6}$ or better, and $a = 1/2$ reproduces $\cos k$.
+**Exact limit.** Self-similarity gives the $n \to \infty$ transfer matrix over $[0,1]$ exactly: $T(k) = A\,G\,A$ with $A = D\,T(k')\,D^{-1}$, $k'^2 = (a/2)\,k^2$, $D = \mathrm{diag}(1, 1/a)$, and $G = \begin{pmatrix} 1 & 1-2a \\ 0 & 1 \end{pmatrix}$ the drift across the middle gap. The recursion starts from the Taylor series of $T$ in $k^2$, whose coefficients follow from the same identity order by order. The level-18 graph agrees with it to $2\cdot10^{-6}$ or better, and $a = 1/2$ reproduces $\cos k$ to $10^{-14}$.
 
 ### Experiment: `cantor_time.py`
 
@@ -400,12 +400,46 @@ For $d = 1$ it tends to 1. For every $d < 1$ it rises, peaks and falls to 0. Thi
 |---|---|---|---|---|---|---|---|---|
 | pulse: $\max\lvert E/E(0) - 1\rvert / (1-d)$ | 1.09 | 1.09 | 1.10 | 1.13 | 1.30 | 1.91 | 2.70 | 5.23 |
 | mode $k = 2$: (gain − 1)/(1 − d) | 0.91 | 0.91 | 0.92 | 0.93 | 0.94 | 0.97 | 1.00 | 1.07 |
-| mode $k = 5$ | 1.75 | 1.75 | 1.77 | 1.81 | 1.87 | 2.00 | 2.15 | 2.49 |
-| mode $k = 10$ | 8.37 | 8.44 | 8.60 | 9.08 | 9.96 | 12.14 | 15.04 | 24.13 |
+| mode $k = 5$ | 1.75 | 1.76 | 1.77 | 1.81 | 1.87 | 2.00 | 2.15 | 2.49 |
+| mode $k = 10$ | 8.37 | 8.45 | 8.60 | 9.08 | 9.96 | 12.14 | 15.04 | 24.13 |
 
 The coefficient grows with $k$, so the limit is not uniform. At any $d < 1$, modes with large enough $k$ are amplified without bound, and the scale below which conservation and the light cone fail shrinks to 0 only as $d \to 1$.
 
 Swapping the names of $x$ and $t$, the equation $\frac{d}{d\mu}\frac{d}{dt}u = u_{xx}$ is the one-dimensional fractal-Laplacian wave equation of [9], solved here in the other direction.
+
+### Voigt's test: periodic Cantor time, `voigt.py`
+
+Voigt's argument for the Lorentz transformation starts from plane waves $e^{i(kx - \theta t)}$ and asks which linear changes of $(t, x)$ keep them plane waves with the same dispersion relation. A boost with velocity $v$ sends $(\theta, k) \to \gamma\,(\theta - v k,\; k - v\theta)$. It maps the curve $\theta(k)$ into itself only when $\theta = k$: for $\theta = k(1 + \beta k^2)$, matching the $k^3$ terms forces $v = 0$ unless $\beta = 0$. So a boost needs two things: plane waves, and the light cone as dispersion relation.
+
+Cantor time has no shifts, so there are no plane waves in $t$. Repeat the block, so that time is $C_a + \mathbb{Z}$; shifting by whole blocks is then a symmetry. With $T(k)$ the one-block transfer matrix ($\det T = 1$):
+
+- **band**, $\lvert\operatorname{tr} T\rvert < 2$: the mode is a Bloch wave $e^{i(kx - \theta t)}\,p(t)$ with $p$ periodic, and $\cos\theta = \tfrac12 \operatorname{tr} T$. This $\theta(k)$ is the dispersion relation, unfolded by counting the turning points of $\operatorname{tr} T$ (one per gap).
+- **gap**, $\lvert\operatorname{tr} T\rvert > 2$: the mode grows like $e^{\Lambda t}$ with $\cosh\Lambda = \tfrac12\lvert\operatorname{tr} T\rvert$.
+
+This is a photonic time crystal [12] whose unit cell is a Cantor set: the gaps are gaps in $k$, at $k \approx n\pi$ (Bragg reflection in time).
+
+![Voigt's test](voigt.png)
+
+**Long waves: Voigt's argument holds approximately.** Two errors, both small:
+
+- Dispersion: $\theta/k - 1 = \beta k^2$ with $\beta = \frac{1}{24} - \big(k^4\text{-coefficient of } \tfrac12\operatorname{tr} T\big)$. The exact values $\beta =$ 1.48e-7, 1.48e-5, 3.71e-4, 1.49e-3, 4.17e-3 for $d =$ 0.997, 0.97, 0.87, 0.76, 0.63 match the fit to all printed digits, and $\beta \approx 0.018\,(1-d)^2$ as $d \to 1$.
+- Shape: the Bloch factor $p$ is not constant. Its relative deviation at $k = 1$ is $\eta =$ 1.5e-4, 1.5e-3, 7.3e-3, 1.4e-2, 2.3e-2 for the same $d$, i.e. $\eta \approx 0.05\,(1-d)$, and 5.5 to 6 times larger at $k = 2$. This is first order in $1 - d$, so it is the leading violation: a boosted Bloch wave is no longer a plane wave.
+
+**Momentum gaps: Voigt's argument fails.** In a gap $\theta$ stays at $n\pi$ while $k$ moves, and no boost maps a flat piece of the curve into the light cone. The first gap sits at $k \approx \pi$ with width $\approx 2.2\,(1-d)$:
+
+| $d$ | gap at $k \approx \pi$ | $\Lambda_{\max}$ | gap at $k \approx 3\pi$ | $\Lambda_{\max}$ |
+|---|---|---|---|---|
+| 0.997 | [3.139, 3.145] | 0.003 | [9.415, 9.434] | 0.009 |
+| 0.97 | [3.110, 3.173] | 0.032 | [9.325, 9.521] | 0.098 |
+| 0.87 | [2.988, 3.308] | 0.160 | [8.860, 9.952] | 0.566 |
+| 0.76 | [2.844, 3.496] | 0.328 | [8.301, 10.623] | 1.287 |
+| 0.63 | [2.664, 3.799] | 0.573 | [7.832, 11.865] | 2.381 |
+
+Gaps multiply at short wavelengths, and the fraction of $k \in [20, 40]$ in stable bands is 0.98, 0.82, 0.30, 0.11, 0.02. For $d = 0.63$ almost no short wave has a dispersion relation at all.
+
+**Conservation.** In a band, $T$ preserves the quadratic form $Q(x) = x^\top S x$ with $S = \tfrac12 (J T - T^\top J)$, $J = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, which is positive definite exactly when $\lvert\operatorname{tr} T\rvert < 2$. So a modified energy is conserved from block to block: over 500 blocks $Q$ drifts by less than $2\cdot10^{-13}$, while the ordinary energy swings between 0.21 and 1 times its initial value ($d = 0.63$, $k = 2.5$). In a gap no such form exists, and the energy grows at exactly the predicted rate (measured 0.151 and 0.571 against $\Lambda =$ 0.151 and 0.571 at $k = 3.2$).
+
+So Voigt's argument survives in periodic Cantor time as a long-wave statement. Below the first momentum gap, plane waves keep their form and the light cone holds up to errors of order $(1-d)\,k^2$, and a modified energy is conserved. At the gaps and beyond, both the boost and the conserved energy are lost. Everything becomes exact as $d \to 1$, where the gaps close.
 
 ### Where this leaves fractal time
 
@@ -413,6 +447,7 @@ Swapping the names of $x$ and $t$, the equation $\frac{d}{d\mu}\frac{d}{dt}u = u
 - At fine scales the propagation speed is zero and structure finer than the gaps is amplified, so the problem is solvable only for very smooth data.
 - Energy is not conserved for $d < 1$, but the symplectic form is, exactly. As $d \to 1$ energy conservation returns linearly in $1 - d$ for every fixed mode, but not uniformly.
 - The fix that worked on the gasket, putting both energies on one measure, is available here only by measuring time with $\mu$ itself: edges of length $\Delta t_i = m_i$. That clock is the Cantor function, and in it the gaps disappear and the fractal is invisible.
+- With the block repeated periodically, Voigt's boost and a modified energy both survive for long waves, below the first momentum gap, and both fail inside the gaps.
 
 ## References
 
@@ -427,3 +462,4 @@ Swapping the names of $x$ and $t$, the equation $\frac{d}{d\mu}\frac{d}{dt}u = u
 9. J. F.-C. Chan, S.-M. Ngai, A. Teplyaev, *One-dimensional wave equations defined by fractal Laplacians*, arXiv:1406.0207.
 10. I. S. Kac, M. G. Krein, *On the spectral functions of the string*, AMS Translations (2) 103 (1974); the type formula for strings goes back to Krein.
 11. T. Fujita, *A fractional dimension, self-similarity and a generalized diffusion operator*, in Probabilistic Methods in Mathematical Physics (Katata/Kyoto, 1985), 1987.
+12. M. Lyubarov et al., *Amplified emission and lasing in photonic time crystals*, arXiv:2201.12116 (momentum band gaps and their exponential amplification).

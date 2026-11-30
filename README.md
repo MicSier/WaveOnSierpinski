@@ -33,6 +33,12 @@ Simple python project simulating solution to wave equation on Sierpinski gasket 
     python cantor_time.py
     ```
     It prints tables and writes `cantor_time.png`. See "Fractal time" in MATH.md.
+
+6. Run Voigt's test (periodic Cantor time: dispersion relation, momentum gaps, conserved Floquet energy, about 10 s):
+    ```bash
+    python voigt.py
+    ```
+    It prints tables and writes `voigt.png`.
     
 ## GIF Examples
 

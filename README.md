@@ -51,6 +51,12 @@ Simple python project simulating solution to wave equation on Sierpinski gasket 
     python breakup.py
     ```
     It prints a table and writes `breakup.png`.
+
+9. Confront the model with observations (GRB 221009A photons, GW170817, the Earth's orbit; about 2 seconds):
+    ```bash
+    python observations.py
+    ```
+    It prints the largest allowed 1 − d for each block length T and writes `observations.png`.
     
 ## GIF Examples
 

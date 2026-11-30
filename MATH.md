@@ -553,6 +553,52 @@ MOND departs from Newtonian dynamics below an acceleration $a_0$, and its deep r
 
 So there is no MOND-like effect here. Cantor time of dimension below 1 moves dynamics away from MOND's scaling, not towards it.
 
+---
+
+## Confronting the model with observations, `observations.py`
+
+The model has two parameters: the Cantor dimension $d$ and the block length $T$ (the period of Cantor time, now in seconds). The question is whether any choice with $d < 1$ survives the data.
+
+### Assumptions
+
+1. **Universality.** Photons and gravitational waves are waves in the same Cantor time: every Fourier mode evolves with the transfer matrices of `cantor_time.py`, with one pair $(d, T)$.
+2. **The model's laws, in physical units**, taken from the experiments above:
+   - Long waves ($kcT \ll \pi$): the group velocity exceeds $c$ by $3\beta\,(kcT)^2$ with $\beta \approx 0.0179\,(1-d)^2$ (`voigt.py`). This is a quadratic, superluminal violation of Lorentz invariance.
+   - Gaps ($kcT \ge \pi$): modes grow at rate $\Lambda = c_1 (1-d)\, c\, k$. Measured at gap centres in units $c = T = 1$: $c_1 \approx 0.35$ at the first gaps, and $c_1 =$ 2.99, 3.37, 1.27, 1.29 ($1-d = 10^{-3}$) and 3.12, 3.81, 2.76, 1.58 ($1-d = 10^{-5}$) near $k =$ $10^2, 10^4, 10^6, 10^8$. Self-similarity makes the pattern log-periodic in $k$, which is what allows extrapolating it to $kcT \sim 10^{40}$. Below I use $c_1 = 0.35$ for $kcT < 100$ and $c_1 = 1$ above, both conservative.
+   - In physical units $T$ drops out of the growth: above the first gap, a wave is amplified by $e^{2\pi c_1 (1-d)}$ per wavelength travelled.
+   - Bound pairs: $t_{\text{break}} = \min_g (C + 2k_g^2\sigma^2)/(2\Lambda_g)$ with $C = 19.8$ (`breakup.py`).
+
+### Observations used
+
+| observation | what it fixes | regime and resulting bound |
+|---|---|---|
+| GRB 221009A, photons 0.2–13 TeV, $z = 0.151$, travel time 1.96 Gyr [14, 15] | below the first gap ($T < \pi\hbar/13\,\text{TeV} = 1.6\cdot10^{-28}$ s): time of flight, $E_{QG,2} > 7.0\cdot10^{11}$ GeV (superluminal) | $(1-d)\,T < 5.0\cdot10^{-36}$ s |
+| | above the first gap: the observed spectrum shows no exponential amplification; a 13 TeV photon travels $\sim 2\cdot10^{44}$ wavelengths | $1 - d < 8\cdot10^{-46}$ (up to $2.5\cdot10^{-45}$ just above the threshold) |
+| GW170817, speed of gravity within $+7\cdot10^{-16}$ of $c$ over 40 Mpc, $f \approx 100$ Hz [16] | same two regimes, threshold $T = 5$ ms | $1 - d < 1.3\cdot10^{-19}$ for $T \gtrsim 50$ ms |
+| Earth's orbit, older than 4.5 Gyr, Earth as a Gaussian cloud of width $R_\oplus$ (the most lenient choice: real bodies have sharp edges and point-like constituents) | breakup law | $1 - d < 9.4\cdot10^{-19}$ for $T \gtrsim 0.1$ s |
+| theory: if fields exist down to the Planck length, Planck-scale modes must not grow by more than $e^{100}$ over the age of the universe | gaps at Planck wavenumbers unless $T < \pi t_P$ | $1 - d < 1.2\cdot10^{-59}$ |
+
+![Observations](observations.png)
+
+### Fitting $T$ with $d < 1$
+
+| block length $T$ | largest $1-d$ allowed by the data | set by | with the Planck-scale argument |
+|---|---|---|---|
+| Planck time, $5.4\cdot10^{-44}$ s | any | — | any |
+| $10^{-35}$ s | 0.5 | photon time of flight | $1.2\cdot10^{-59}$ |
+| $10^{-30}$ s | $5\cdot10^{-6}$ | photon time of flight | $1.2\cdot10^{-59}$ |
+| $10^{-27}$ s | $2.5\cdot10^{-45}$ | photon amplification | $1.2\cdot10^{-59}$ |
+| 1 ns, 1 s, 1 year | $8\cdot10^{-46}$ | photon amplification | $1.2\cdot10^{-59}$ |
+| $2\pi/H_0 = 2.9\cdot10^{18}$ s (then $c/T = 1.05\cdot10^{-10}$ m/s², MOND's $a_0$) | $8\cdot10^{-46}$ | photon amplification | $1.2\cdot10^{-59}$ |
+
+### Verdict
+
+- **Falsified wherever it can be tested.** For every block length above $1.6\cdot10^{-28}$ s, including the MOND-motivated $T = 2\pi/H_0$, the 13 TeV photons of GRB 221009A require $1 - d < 10^{-45}$. Such a $d$ is indistinguishable from 1 in every other respect.
+- **Untestable where it survives.** An order-one $1 - d$ is allowed only for $T \lesssim 5\cdot10^{-36}$ s, about $10^8$ Planck times. If fields exist down to the Planck length, vacuum stability pushes $T$ below $\pi t_P$. The effect on an observed wave is then a velocity shift $\Delta v/c = 0.054\,(1-d)^2 (ET/\hbar)^2$: at most the present time-of-flight sensitivity ($5\cdot10^{-16}$ at 13 TeV) for $T \lesssim 5\cdot10^{-36}$ s, and below $10^{-30}$ once $T < \pi t_P$.
+- **Why the data are so strong.** The instability does not depend on $T$ once a wave is above the first gap: it grows by $e^{2\pi c_1 (1-d)}$ per wavelength travelled. Cosmic photons travel up to $10^{44}$ wavelengths.
+
+**Caveats.** If photons and gravity did not live in Cantor time and only some other field did, only observations of that field would constrain it. The model is classical; in photonic time crystals the quantum vacuum is amplified as well [12], which would only strengthen the bounds. The growth coefficient is extrapolated by self-similarity. The values used (0.35 and 1) are at or below every measured value (up to 4.9), so the true bounds are tighter, by up to a factor of about 5, not looser.
+
 ## References
 
 1. Y.-T. Lee, *Infinite propagation speed for wave solutions on some p.c.f. fractals*, arXiv:1111.2938.
@@ -568,3 +614,6 @@ So there is no MOND-like effect here. Cantor time of dimension below 1 moves dyn
 11. T. Fujita, *A fractional dimension, self-similarity and a generalized diffusion operator*, in Probabilistic Methods in Mathematical Physics (Katata/Kyoto, 1985), 1987.
 12. M. Lyubarov et al., *Amplified emission and lasing in photonic time crystals*, arXiv:2201.12116 (momentum band gaps and their exponential amplification).
 13. M. Milgrom, *The MOND limit from space-time scale invariance*, arXiv:0810.4065.
+14. LHAASO Collaboration, *Stringent tests of Lorentz invariance violation from LHAASO observations of GRB 221009A*, arXiv:2402.06009.
+15. LHAASO Collaboration, *Very high energy gamma-ray emission beyond 10 TeV from GRB 221009A*, arXiv:2310.08845.
+16. LIGO Scientific Collaboration, Virgo Collaboration, Fermi GBM, INTEGRAL, *Gravitational waves and gamma-rays from a binary neutron star merger: GW170817 and GRB 170817A*, arXiv:1710.05834.

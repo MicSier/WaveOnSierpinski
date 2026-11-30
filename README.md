@@ -39,6 +39,12 @@ Simple python project simulating solution to wave equation on Sierpinski gasket 
     python voigt.py
     ```
     It prints tables and writes `voigt.png`.
+
+7. Run the two-body experiment (two particles in 3D, periodic Cantor time, force carried by a wave field; about 4 minutes):
+    ```bash
+    python two_body.py
+    ```
+    It prints tables and writes `two_body.png`. See "Two particles interacting through waves in Cantor time" in MATH.md.
     
 ## GIF Examples
 

@@ -449,6 +449,67 @@ So Voigt's argument survives in periodic Cantor time as a long-wave statement. B
 - The fix that worked on the gasket, putting both energies on one measure, is available here only by measuring time with $\mu$ itself: edges of length $\Delta t_i = m_i$. That clock is the Cantor function, and in it the gaps disappear and the fractal is invisible.
 - With the block repeated periodically, Voigt's boost and a modified energy both survive for long waves, below the first momentum gap, and both fail inside the gaps.
 
+---
+
+## Two particles interacting through waves in Cantor time
+
+Two particles in $\mathbb{R}^3$, time the periodic Cantor graph, and a force that is not instantaneous: it is carried by a scalar wave field $\varphi$.
+
+### The action and the kick–drift march
+
+Kinetic terms live on the time edges (lengths $\Delta t_i$), everything else on the nodes (masses $m_i$), exactly as for the field alone:
+
+$$
+S = \sum_{\text{edges}} \left[ \int \frac{(\varphi_{i+1} - \varphi_i)^2}{2\Delta t_i}\, d^3x + \sum_a \frac{M_a\, \lvert X_{a,i+1} - X_{a,i}\rvert^2}{2\Delta t_i} \right]
+- \sum_i m_i \left[ \int \frac{1}{2}\lvert\nabla\varphi_i\rvert^2\, d^3x - \sum_a q_a\, \varphi_{\sigma}(X_{a,i}) \right],
+$$
+
+where $\varphi_\sigma$ is $\varphi$ averaged over a Gaussian cloud of width $\sigma$, and $\rho = \sum_a q_a\, g_\sigma(x - X_a)$ is the charge density. Field and particles then follow one march:
+
+$$
+\text{drift: } \varphi \leftarrow \varphi + \Delta t_i\, \varphi_t, \quad X_a \leftarrow X_a + \Delta t_i\, P_a / M_a;
+\qquad
+\text{kick: } \varphi_t \leftarrow \varphi_t + m_i(\nabla^2\varphi + \rho), \quad P_a \leftarrow P_a + m_i\, q_a \nabla\varphi_\sigma(X_a).
+$$
+
+**Static limit.** A field constant in time has $L_T\varphi = 0$, so the kick vanishes when $\nabla^2\varphi = -\rho$. That is $\varphi = q/(4\pi r)$ and an attractive force $q_a q_b / (4\pi r^2)$ between like charges (scalar exchange attracts, as gravity does), for every Cantor dimension $d$.
+
+**Conservation.** Space is homogeneous, so the total momentum $\sum_a P_a - \int \varphi_t\, \nabla\varphi\, d^3x$ is conserved exactly, at every graph level. A drift changes the field momentum by $-\Delta t_i \int \varphi_t \nabla\varphi_t\, d^3x = 0$. In a kick, field and particles exchange exactly $m_i \sum_a q_a \nabla\varphi_\sigma(X_a)$. Time is not homogeneous, so energy is not conserved. This is the mirror image of the gasket, where space was fractal: there energy was conserved and momentum was not.
+
+### Part 1: the field of a charge that appears at $t = 0$
+
+Per Fourier mode the field is exact: $\hat\varphi(k, t) = \hat\rho(k)\,\big(1 - T_{11}(k, t)\big)/k^2$, with $T$ the transfer matrix of the time graph. For $\sigma = 0.5$:
+
+- **Retardation.** Outside the front, $r > t + 1.5$, the field stays below $1.1\cdot10^{-4}$ of the peak Coulomb value for every $d$: the field is set up behind a light cone.
+- **Behind the front**, the deviation from Coulomb is at most 0.1% for $d = 1$ and 0.2–0.5% for $d = 0.972$ up to $t = 24$. For $d = 0.868$ it is 2%, 4.5%, 17% and 140% at $t =$ 4, 8, 16, 24, in ripples of wavelength 2, i.e. $k = \pi$, the first momentum gap.
+- **Field energy above the static field**: constant 0.0898 for $d = 1$; 0.0928 at $t = 24$ for $d = 0.972$; 66 at $t = 24$ for $d = 0.868$.
+
+The $1/r^2$ law is therefore established behind a light cone, but the field around a charge is unstable at the momentum-gap wavenumbers.
+
+### Part 2: two bodies, `two_body.py`
+
+Periodic box $16^3$ with the 17 073 field modes $0 < \lvert k\rvert \le 2\pi$, clouds $\sigma = 0.5$, masses 1 and 2, equal charges, separation 4, relative speed 0.25 (a circular orbit for the static force), centre of mass drifting at 0.05, field starting as the static field. Time graph of level 7: the growth rate at $k = \pi$ on the graph equals the exact one at every level $\ge 6$.
+
+![Two bodies](two_body.png)
+
+| $d$ | $\max\lvert E/E(0) - 1\rvert$ | total momentum drift (relative) | growth of the $\lvert k\rvert = \pi$ shell | predicted $2\Lambda(\pi)$ | orbit off the control by > 10% |
+|---|---|---|---|---|---|
+| 1 | 1.6e-7 | 1.6e-14 | none | 0 | never |
+| 0.986 | 6.4e-5 | 8.3e-15 | 0.024 | 0.0315 | not by $t = 150$ |
+| 0.972 | 6.1e-3 | 1.0e-14 | 0.060 | 0.063 | not by $t = 150$ |
+| 0.868 | 5.6e15 | 1.2e-6 (round-off at momenta ~$3\cdot10^4$) | 0.3195 | 0.3195 | $t = 65$ |
+
+- **Momentum** moves between particles and field (the particles' $P_x$ swings between 0.1365 and 0.15), and the total stays constant to round-off for every $d$.
+- **Energy** is pumped into the $\lvert k\rvert = \pi$ shell at the momentum-gap rate. For the two runs near $d = 1$ the measured rate is still approaching $2\Lambda(\pi)$ from below, because that shell also holds non-growing radiation. Near $d = 1$, $\Lambda(\pi) \approx 1.1\,(1-d)$.
+- **Orbits.** For $d = 0.986$ and $0.972$ the orbit is indistinguishable from the control for all 150 time units, more than one full revolution. For $d = 0.868$ the gap modes outgrow the binding energy and tear the pair apart at $t = 65$.
+- **Particle size matters.** The box keeps only $\lvert k\rvert \le 2\pi$, so only the first gap acts. Smaller clouds couple to higher gaps, whose growth rates are larger ($\Lambda$ grows like $k^{2d/(1+d)}$). For point particles the problem is ill-posed: the smaller the particle, the sooner the breakup.
+
+### Where this leaves the two-body problem
+
+- The static force is exactly $1/r^2$ for every $d$, and it is set up behind a light cone.
+- Total momentum is conserved exactly and energy is not: fractal time breaks only the time-translation symmetry.
+- Bound orbits live on borrowed time. The field pumps energy in at rate $2\Lambda(\pi) \approx 2.2\,(1-d)$, so the lifetime grows as $d \to 1$ but is finite for every $d < 1$, and it shrinks with the size of the particles.
+
 ## References
 
 1. Y.-T. Lee, *Infinite propagation speed for wave solutions on some p.c.f. fractals*, arXiv:1111.2938.

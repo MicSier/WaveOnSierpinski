@@ -75,8 +75,11 @@ def static_force_per_q2(box, D):
     return (1j * box.k[:, 0] * ph * box.G).sum().real / box.V     # x-force on a unit charge at 0
 
 
-def simulate(a, T_end=150, level=LEVEL, D=4.0, Ms=(1.0, 2.0), vrel=0.25, vcm=0.05, box=None):
-    """Unequal masses, equal charges, drifting centre of mass; field starts as the static field."""
+def simulate(a, T_end=150, level=LEVEL, D=4.0, Ms=(1.0, 2.0), vrel=0.25, vcm=0.05, box=None,
+             stop_sep=None, bands=()):
+    """Unequal masses, equal charges, drifting centre of mass; field starts as the static field.
+    stop_sep: stop once the separation exceeds stop_sep * D.  bands: (k_lo, k_hi) ranges of |k| whose
+    field energy (above the instantaneous static field) is recorded in "Eband"."""
     box = box or Box()
     M = np.array(Ms)[:, None]
     mu = Ms[0] * Ms[1] / sum(Ms)
@@ -90,7 +93,9 @@ def simulate(a, T_end=150, level=LEVEL, D=4.0, Ms=(1.0, 2.0), vrel=0.25, vcm=0.0
     vphi = np.zeros_like(phi)
     nodes, m, dt = ct.cantor_graph(a, level)
     shell_pi = np.isclose(np.sqrt(box.k2), np.pi)                   # |k| = pi: inside the first momentum gap
-    rec = {key: [] for key in ["t", "X", "E", "Ppart", "Pfield", "Epi"]}
+    rec = {key: [] for key in ["t", "X", "E", "Ppart", "Pfield", "Epi", "Eband"]}
+    kabs = np.sqrt(box.k2)
+    band_masks = [(kabs >= lo) & (kabs <= hi) for lo, hi in bands]
 
     def record(t):
         r = rho(X)
@@ -101,7 +106,9 @@ def simulate(a, T_end=150, level=LEVEL, D=4.0, Ms=(1.0, 2.0), vrel=0.25, vcm=0.0
                         - (phi * np.conj(r)).sum().real / box.V)
         rec["Ppart"].append(P.sum(0).copy())
         rec["Pfield"].append(-(np.conj(vphi)[:, None] * 1j * box.k * phi[:, None]).sum(0).real / box.V)
-        rec["Epi"].append(((np.abs(vphi)**2 + box.k2 * np.abs(psi)**2)[shell_pi]).sum() / (2 * box.V))
+        erad = (np.abs(vphi)**2 + box.k2 * np.abs(psi)**2) / (2 * box.V)
+        rec["Epi"].append(erad[shell_pi].sum())
+        rec["Eband"].append([erad[mk].sum() for mk in band_masks])
 
     record(0.0)
     for b in range(T_end):
@@ -115,6 +122,8 @@ def simulate(a, T_end=150, level=LEVEL, D=4.0, Ms=(1.0, 2.0), vrel=0.25, vcm=0.0
         phi += dt[-1] * vphi
         X += dt[-1] * P / M
         record(b + 1.0)
+        if stop_sep is not None and np.linalg.norm(X[1] - X[0]) > stop_sep * D:
+            break
     out = {key: np.array(v) for key, v in rec.items()}
     out["q"] = q
     out["static_kick"] = np.abs(-box.k2 * (rho(X) / box.k2) + rho(X)).max()   # 0: Coulomb is static

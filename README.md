@@ -45,6 +45,12 @@ Simple python project simulating solution to wave equation on Sierpinski gasket 
     python two_body.py
     ```
     It prints tables and writes `two_body.png`. See "Two particles interacting through waves in Cantor time" in MATH.md.
+
+8. Run the breakup-time study (lifetime of a bound pair vs Cantor dimension d and particle size σ; about 15 minutes):
+    ```bash
+    python breakup.py
+    ```
+    It prints a table and writes `breakup.png`.
     
 ## GIF Examples
 
